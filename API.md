@@ -1,6 +1,6 @@
-# uFlow media plugin API 1
+# GameTDB media provider reference
 
-To build your own provider, start with the [Karotech developer guide](https://karotech.io/uflow/plugin-api/) and its installable Lua example.
+GameTDB 1.0.0 uses the original media-provider format described below. Media downloads are an optional capability of the uFlow plugin API. For menu commands, settings, library access, saved data, and the current provider format, see the [uFlow plugin developer guide](https://karotech.io/uflow/plugin-api/).
 
 An installable file is named `*.ufplugin`, starts with the ASCII line `-- uFlow media plugin 1` and a newline, and contains a Lua 5.4 program that returns a descriptor table. Programs are portable across host previews and Wii U. Maximum package size is 256 KiB. The runtime loads text chunks, limits memory and execution per callback, and provides base, string, table and math operations. Filesystem and networking are managed by uFlow.
 
