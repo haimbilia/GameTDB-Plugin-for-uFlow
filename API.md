@@ -1,5 +1,7 @@
 # uFlow media plugin API 1
 
+To build your own provider, start with the [Karotech developer guide](https://karotech.io/uflow/plugin-api/) and its installable Lua example.
+
 An installable file is named `*.ufplugin`, starts with the ASCII line `-- uFlow media plugin 1` and a newline, and contains a Lua 5.4 program that returns a descriptor table. Programs are portable across host previews and Wii U. Maximum package size is 256 KiB. The runtime loads text chunks, limits memory and execution per callback, and provides base, string, table and math operations. Filesystem and networking are managed by uFlow.
 
 ## Descriptor

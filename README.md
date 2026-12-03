@@ -32,4 +32,6 @@ npm run build
 
 The build compiles `src/gametdb.ts` to portable Lua for the Wii U and writes **GameTDB.ufplugin** at the repository root. uFlow supplies the runtime. The source uses the [uFlow media plugin API](API.md).
 
+To develop your own plugin, follow the [uFlow plugin developer guide](https://karotech.io/uflow/plugin-api/).
+
 The feature and lookup rules are based on [quatric's original uFlow contribution](https://github.com/haimbilia/uFlow/pull/5). Cover artwork and database records are fetched from [GameTDB](https://www.gametdb.com/). The compiled program includes TypeScriptToLua helpers under the MIT license included in [THIRD-PARTY.txt](THIRD-PARTY.txt).
