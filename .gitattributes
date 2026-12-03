@@ -1,0 +1,3 @@
+*.ufplugin -text
+*.ts text eol=lf
+*.mjs text eol=lf

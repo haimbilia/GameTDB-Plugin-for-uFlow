@@ -1,0 +1,261 @@
+-- uFlow media plugin 1
+--[[
+MIT License
+
+Copyright (c) TypeScriptToLua Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+]]
+-- Lua Library inline imports
+local function __TS__StringAccess(self, index)
+    if index >= 0 and index < #self then
+        return string.sub(self, index + 1, index + 1)
+    end
+end
+
+local function __TS__StringIncludes(self, searchString, position)
+    if not position then
+        position = 1
+    else
+        position = position + 1
+    end
+    local index = string.find(self, searchString, position, true)
+    return index ~= nil
+end
+
+local __TS__StringSplit
+do
+    local sub = string.sub
+    local find = string.find
+    function __TS__StringSplit(source, separator, limit)
+        if limit == nil then
+            limit = 4294967295
+        end
+        if limit == 0 then
+            return {}
+        end
+        local result = {}
+        local resultIndex = 1
+        if separator == nil or separator == "" then
+            for i = 1, #source do
+                result[resultIndex] = sub(source, i, i)
+                resultIndex = resultIndex + 1
+            end
+        else
+            local currentPos = 1
+            while resultIndex <= limit do
+                local startPos, endPos = find(source, separator, currentPos, true)
+                if not startPos then
+                    break
+                end
+                result[resultIndex] = sub(source, currentPos, startPos - 1)
+                resultIndex = resultIndex + 1
+                currentPos = endPos + 1
+            end
+            if resultIndex <= limit then
+                result[resultIndex] = sub(source, currentPos)
+            end
+        end
+        return result
+    end
+end
+
+local function __TS__ArrayIncludes(self, searchElement, fromIndex)
+    if fromIndex == nil then
+        fromIndex = 0
+    end
+    local len = #self
+    local k = fromIndex
+    if fromIndex < 0 then
+        k = len + fromIndex
+    end
+    if k < 0 then
+        k = 0
+    end
+    for i = k + 1, len do
+        if self[i] == searchElement then
+            return true
+        end
+    end
+    return false
+end
+
+local function __TS__Number(value)
+    local valueType = type(value)
+    if valueType == "number" then
+        return value
+    elseif valueType == "string" then
+        local numberValue = tonumber(value)
+        if numberValue then
+            return numberValue
+        end
+        if value == "Infinity" then
+            return math.huge
+        end
+        if value == "-Infinity" then
+            return -math.huge
+        end
+        local stringWithoutSpaces = string.gsub(value, "%s", "")
+        if stringWithoutSpaces == "" then
+            return 0
+        end
+        return 0 / 0
+    elseif valueType == "boolean" then
+        return value and 1 or 0
+    else
+        return 0 / 0
+    end
+end
+
+local function __TS__StringStartsWith(self, searchString, position)
+    if position == nil or position < 0 then
+        position = 0
+    end
+    return string.sub(self, position + 1, #searchString + position) == searchString
+end
+-- End of Lua Library inline imports
+local ____exports = {}
+____exports.settings = {{id = "front", label = "Front covers", enabled = true}, {id = "sleeve", label = "Full sleeves", enabled = true}, {id = "metadata", label = "Game metadata", enabled = true}}
+____exports.api = 1
+____exports.id = "gametdb"
+____exports.name = "GameTDB"
+____exports.version = "1.0.0"
+____exports.action = "Download covers & metadata (GameTDB)"
+____exports.domains = {"art.gametdb.com", "www.gametdb.com"}
+____exports.record = "game"
+____exports.key = "id"
+local languages = {zhs = "ZHCN", zht = "ZHTW", ja = "JA"}
+local regions = {
+    E = "US",
+    N = "US",
+    J = "JA",
+    K = "KO",
+    Q = "KO",
+    T = "KO",
+    W = "ZH",
+    R = "RU",
+    D = "DE",
+    F = "FR",
+    I = "IT",
+    S = "ES",
+    H = "NL",
+    U = "AU"
+}
+local regionNames = {["NTSC-U"] = "USA", ["NTSC-J"] = "Japan", ["NTSC-K"] = "Korea"}
+local function alphaNumeric(id)
+    do
+        local i = 0
+        while i < #id do
+            if not __TS__StringIncludes(
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+                __TS__StringAccess(id, i)
+            ) then
+                return false
+            end
+            i = i + 1
+        end
+    end
+    return true
+end
+function ____exports.identify(platform, title, product, company)
+    if platform == "wiiu" then
+        local parts = __TS__StringSplit(
+            string.upper(product),
+            "-"
+        )
+        local code = parts[#parts]
+        if #code ~= 4 or #company < 2 then
+            return ""
+        end
+        local result = code .. string.upper(string.sub(company, -2))
+        return alphaNumeric(result) and result or ""
+    end
+    local result = string.upper(title)
+    return (platform == "wii" or platform == "gamecube") and #result == 6 and alphaNumeric(result) and result or ""
+end
+function ____exports.artwork(platform, id, kind, language)
+    if not isEnabled(kind) then
+        return {}
+    end
+    local wiiu = platform == "wiiu"
+    local folder = kind == "front" and (wiiu and "coverHQ" or "cover") or "coverfullHQ"
+    local locale = languages[language] or string.upper(language)
+    local order = {
+        regions[__TS__StringAccess(id, 3)] or ((locale == "ZHCN" or locale == "ZHTW") and "ZH" or locale),
+        "EN",
+        "US",
+        "JA",
+        "OTHER"
+    }
+    local urls = {}
+    for ____, region in ipairs(order) do
+        local url = ((((((("https://art.gametdb.com/" .. (wiiu and "wiiu" or "wii")) .. "/") .. folder) .. "/") .. region) .. "/") .. id) .. (wiiu and ".jpg" or ".png")
+        if not __TS__ArrayIncludes(urls, url) then
+            urls[#urls + 1] = url
+        end
+    end
+    return urls
+end
+function ____exports.database(platform)
+    if not isEnabled("metadata") then
+        return ""
+    end
+    return ("https://www.gametdb.com/" .. (platform == "wiiu" and "wiiutdb" or "wiitdb")) .. ".zip"
+end
+local function localized(field, locale)
+    local ____local = xmlLocalized("locale", "lang", locale, field)
+    if #____local > 0 then
+        return ____local
+    end
+    local english = xmlLocalized("locale", "lang", "EN", field)
+    return #english > 0 and english or xmlLocalized("locale", "lang", "", field)
+end
+local function pad(value)
+    return #value == 1 and "0" .. value or value
+end
+function ____exports.metadata(language)
+    local locale = languages[language] or string.upper(language)
+    local year = xmlAttr("date", "year")
+    local month = xmlAttr("date", "month")
+    local day = xmlAttr("date", "day")
+    local date = year
+    if #year == 4 and __TS__Number(month) >= 1 and __TS__Number(month) <= 12 then
+        date = date .. "-" .. pad(month)
+        if __TS__Number(day) >= 1 and __TS__Number(day) <= 31 then
+            date = date .. "-" .. pad(day)
+        end
+    end
+    local region = xmlText("region")
+    local rating = xmlAttr("rating", "type")
+    local age = xmlAttr("rating", "value")
+    local players = xmlAttr("input", "players")
+    return {
+        title = localized("title", locale),
+        description = localized("synopsis", locale),
+        developer = xmlText("developer"),
+        publisher = xmlText("publisher"),
+        genres = xmlText("genre"),
+        region = __TS__StringStartsWith(region, "PAL") and "Europe" or (regionNames[region] or region),
+        age_rating = #rating > 0 and #age > 0 and (rating .. " ") .. age or "",
+        release_date = date,
+        max_players = __TS__Number(players) > 1 and "1-" .. players or players
+    }
+end
+return ____exports

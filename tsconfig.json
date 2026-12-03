@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "strict": true,
+    "outDir": "build",
+    "rootDir": "src",
+    "types": [],
+    "skipLibCheck": true
+  },
+  "tstl": {
+    "luaTarget": "5.4",
+    "luaLibImport": "inline",
+    "noImplicitSelf": true,
+    "noHeader": true
+  },
+  "include": [
+    "src/*.ts"
+  ]
+}

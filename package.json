@@ -1,0 +1,13 @@
+{
+  "name": "gametdb-plugin-for-uflow",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tstl -p tsconfig.json && node build.mjs"
+  },
+  "devDependencies": {
+    "typescript": "5.8.2",
+    "typescript-to-lua": "1.31.3"
+  },
+  "license": "GPL-3.0-only"
+}
